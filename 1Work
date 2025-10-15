@@ -1,0 +1,34 @@
+
+using { /Fortnite.com/Devices }
+using { /Verse.org/Simulation }
+using { /UnrealEngine.com/Temporary/Diagnostics }
+using { /Verse.org/Random }
+using { /UnrealEngine.com/Temporary/SpatialMath }
+
+# See https://dev.epicgames.com/documentation/en-us/uefn/create-your-own-device-in-verse for how to create a verse device.
+
+# A Verse-authored creative device that can be placed in a level
+main := class(creative_device):
+
+        @editable var Prop : creative_prop = creative_prop{}
+        @editable var MinimumPosition : vector3 = vector3{}
+        @editable var MaximumPosition : vector3 = vector3{}
+        @editable var PropManipulator : prop_manipulator_device = prop_manipulator_device{}
+        @editable var HitSound : audio_player_device = audio_player_device{}
+        @editable var Music : audio_player_device = audio_player_device {}
+
+    # Runs when the device is started in a running game
+    OnBegin<override>()<suspends>:void=
+        Music.Play()
+        PropManipulator.DamagedEvent.Subscribe(OnPropDamaged)
+
+    OnPropDamaged(Agent : agent):void=
+        MoveProp()
+        HitSound.Play()
+        PropManipulator.RestoreHealth()
+
+    MoveProp():void=
+        RandX := GetRandomFloat(MinimumPosition.X, MaximumPosition.X)
+        RandY := GetRandomFloat(MinimumPosition.Y, MaximumPosition.Y)
+        NewPosition := vector3{X := RandX, Y := RandY, Z := 0.0}
+        if (Prop.TeleportTo[NewPosition, Prop.GetTransform().Rotation]) {}
